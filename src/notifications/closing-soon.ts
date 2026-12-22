@@ -20,8 +20,23 @@ import {
 import { formatDeadline } from "./time.js";
 import type { ClosingSoonMarket } from "../stellar/closing-soon.js";
 
-const CLOSING_SOON_TITLE = "🔔 *Squad markets closing soon*";
-const CLOSING_SOON_EMPTY = `${CLOSING_SOON_TITLE}\n\nNo markets closing in this window\\.`;
+export interface ClosingSoonMessageOptions {
+  /**
+   * Horizon label such as "24h". When set, the heading reads
+   * "Squad markets closing within <label>" instead of "closing soon".
+   */
+  horizonLabel?: string;
+}
+
+function closingSoonTitle(options: ClosingSoonMessageOptions): string {
+  return options.horizonLabel
+    ? `🔔 *Squad markets closing within ${escapeMd(options.horizonLabel)}*`
+    : "🔔 *Squad markets closing soon*";
+}
+
+function closingSoonEmpty(title: string): string {
+  return `${title}\n\nNo markets closing in this window\\.`;
+}
 
 function closingSoonRows(markets: readonly ClosingSoonMarket[], nowMs: number): string[] {
   return markets.map((market) => {
@@ -38,9 +53,11 @@ function closingSoonRows(markets: readonly ClosingSoonMarket[], nowMs: number): 
 export function closingSoonMessage(
   markets: readonly ClosingSoonMarket[],
   nowMs: number,
+  options: ClosingSoonMessageOptions = {},
 ): string {
-  if (!markets || markets.length === 0) return CLOSING_SOON_EMPTY;
-  return [CLOSING_SOON_TITLE, "", ...closingSoonRows(markets, nowMs)].join("\n");
+  const title = closingSoonTitle(options);
+  if (!markets || markets.length === 0) return closingSoonEmpty(title);
+  return [title, "", ...closingSoonRows(markets, nowMs)].join("\n");
 }
 
 /**
@@ -53,8 +70,9 @@ export function closingSoonMessage(
 export function closingSoonMessages(
   markets: readonly ClosingSoonMarket[],
   nowMs: number,
-  options: MarkdownListPagesOptions = {},
+  options: MarkdownListPagesOptions & ClosingSoonMessageOptions = {},
 ): string[] {
-  if (!markets || markets.length === 0) return [CLOSING_SOON_EMPTY];
-  return formatMarkdownListPages(CLOSING_SOON_TITLE, closingSoonRows(markets, nowMs), options);
+  const title = closingSoonTitle(options);
+  if (!markets || markets.length === 0) return [closingSoonEmpty(title)];
+  return formatMarkdownListPages(title, closingSoonRows(markets, nowMs), options);
 }
