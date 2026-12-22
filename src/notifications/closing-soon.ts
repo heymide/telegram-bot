@@ -27,7 +27,7 @@ function closingSoonRows(markets: readonly ClosingSoonMarket[], nowMs: number): 
   return markets.map((market) => {
     const deadline = escapeMd(formatDeadline(market.deadline, nowMs));
     const question = escapeMd(singleLine(clip(market.question)));
-    return `*#${escapeMd(String(market.marketId))}* — ${question} · closes ${deadline}`;
+    return `*\\#${escapeMd(String(market.marketId))}* — ${question} · closes ${deadline}`;
   });
 }
 

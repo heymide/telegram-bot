@@ -164,8 +164,8 @@ test("closingSoonMessages: maxRows caps the list with an overflow line", () => {
   assert.equal(rest.length, 0);
   const rows = pageRows(page);
   assert.equal(rows.length, 6);
-  assert.match(rows[0], /^\*#1\*/);
-  assert.match(rows[4], /^\*#5\*/);
+  assert.match(rows[0], /^\*\\#1\*/);
+  assert.match(rows[4], /^\*\\#5\*/);
   assert.equal(rows[5], "_…and 25 more_");
   assertWellFormedMarkdownV2(page, "capped page");
 
